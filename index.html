@@ -3,40 +3,44 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <title>แดชบอร์ดแสดงความก้าวหน้าวิชาโครงงาน</title>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #141415; --card: #19191b; --raised: #232325;
-    --line: rgba(237,237,237,.08); --line-strong: rgba(237,237,237,.16);
-    --t1: #ededed; --t2: #a1a1a6; --t3: #85858b;
-    --accent: #c2410c; --accent-hover: #d24a10; --on-accent: #ffffff;
-    --pos: #4cc38a; --neg: #e5484d; --warn: #d6a14a;
+    --bg: #ffffff; --card: #f7f6f6; --raised: #ebeaea;
+    --line: #e0e0df; --line-strong: #cdcccc;
+    --t1: #201f20; --t2: #494949; --t3: #606060;
+    --accent: #2e5bff; --accent-hover: #1f47e0; --accent-text: #2e5bff; --on-accent: #fcfcfd;
+    --pos: #15803d; --neg: #dc2626; --warn: #a16207;
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
-    color-scheme: dark;
-  }
-  :root[data-theme="light"] {
-    --bg: #fafafa; --card: #ffffff; --raised: #f4f4f5;
-    --line: rgba(23,23,23,.08); --line-strong: rgba(23,23,23,.16);
-    --t1: #171717; --t2: #525252; --t3: #737373;
-    --pos: #16a34a; --neg: #dc2626; --warn: #a16207;
     color-scheme: light;
   }
+  :root[data-theme="dark"] {
+    --bg: #141314; --card: #1c1b1c; --raised: #272627;
+    --line: #2f2e2f; --line-strong: #444344;
+    --t1: #fcfcfd; --t2: #b9b9bb; --t3: #9c9c9f;
+    --accent: #3560ff; --accent-hover: #5a80ff; --accent-text: #8ea6ff;
+    --pos: #4cc38a; --neg: #ef5b5f; --warn: #d6a14a;
+    color-scheme: dark;
+  }
   * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { background: var(--bg); color: var(--t1); }
 
   body {
-    font: 400 14px/1.6 'IBM Plex Sans Thai', 'Noto Sans Thai', system-ui, sans-serif;
+    font: 400 16px/1.6 'Host Grotesk', 'IBM Plex Sans Thai', 'Noto Sans Thai', system-ui, sans-serif;
     background: var(--bg); color: var(--t1);
     min-height: 100vh; padding: 24px 24px 64px;
     -webkit-font-smoothing: antialiased;
   }
   button, input { font: inherit; color: inherit; }
+  input::placeholder { color: var(--t3); opacity: 1; }
   button { cursor: pointer; }
   button:active:not(:disabled) { transform: scale(.98); }
   :focus-visible { outline: 2px solid var(--t1); outline-offset: 2px; }
   svg.ic { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
   .mono, .percent-label, .sum-num, .pod-pct, .pod-base, .student-no, .bib, .form-num, .week-row input {
-    font-family: 'IBM Plex Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums;
+    font-family: 'Host Grotesk', 'IBM Plex Sans Thai', system-ui, sans-serif; font-variant-numeric: tabular-nums;
   }
 
   .user-bar, .tabs, .page, .login-wrap { max-width: 1120px; margin-inline: auto; }
@@ -46,10 +50,10 @@
   /* ---- ล็อกอิน ---- */
   body.locked .tabs, body.locked .page, body.locked .user-bar { display: none !important; }
   .login-wrap { display: none; min-height: 80vh; flex-direction: column; align-items: center; justify-content: center; gap: 32px; }
-  .login-hero { display: flex; flex-direction: column; align-items: center; gap: 16px; max-width: 480px; text-align: center; }
+  .login-hero { display: flex; flex-direction: column; align-items: center; gap: 16px; max-width: 640px; text-align: center; }
   .login-hero .wk-bar { gap: 4px; }
   .login-hero .wk-bar i { width: 12px; height: 24px; }
-  .login-hero h1 { font-size: 28px; font-weight: 500; line-height: 1.4; text-wrap: balance; }
+  .login-hero h1 { font-size: clamp(36px, 5vw, 48px); font-weight: 500; line-height: 1.2; text-wrap: balance; }
   .login-hero .wk-cap { font-size: 13px; color: var(--t3); }
   body.locked .login-wrap { display: flex; }
   .login-card { width: 100%; max-width: 360px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 32px 24px; }
@@ -83,7 +87,7 @@
 
   /* ---- หัวหน้า ---- */
   header { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 4px 24px; margin-bottom: 24px; }
-  header h1 { grid-column: 1; font-size: 28px; font-weight: 500; line-height: 1.3; }
+  header h1 { grid-column: 1; font-size: clamp(32px, 4vw, 48px); font-weight: 500; line-height: 1.2; text-wrap: balance; }
   header p { grid-column: 1; color: var(--t2); }
   .week-badge { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; color: var(--t2); white-space: nowrap; }
   .wk-bar { display: flex; gap: 2px; }
@@ -125,7 +129,7 @@
   .sb-legend span { display: inline-flex; align-items: center; gap: 8px; }
   .sb-legend i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
   .sb-legend .s-ok i { opacity: .55; }
-  .sb-legend b { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-weight: 500; color: var(--t1); }
+  .sb-legend b { font-family: 'Host Grotesk', 'IBM Plex Sans Thai', system-ui, sans-serif; font-weight: 500; color: var(--t1); }
 
   .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin-bottom: 12px; font-size: 12px; color: var(--t3); }
   .legend span { display: inline-flex; align-items: center; gap: 8px; }
@@ -183,7 +187,7 @@
   .ruler { padding: 12px 0 8px; border-bottom: 1px solid var(--line); }
   .ruler + .student-row { border-top: 0; }
   .ruler-in { position: relative; height: 16px; margin-right: 12px; }
-  .ruler-in span { position: absolute; top: 0; transform: translateX(-50%); font: 400 11px 'IBM Plex Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; color: var(--t3); }
+  .ruler-in span { position: absolute; top: 0; transform: translateX(-50%); font: 400 11px 'Host Grotesk', 'IBM Plex Sans Thai', system-ui, sans-serif; font-variant-numeric: tabular-nums; color: var(--t3); }
   .ruler-in .r0 { transform: none; }
   .ruler-in .r100 { transform: translateX(-100%); }
   .empty { padding: 32px 0; text-align: center; color: var(--t3); }
@@ -261,6 +265,12 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition-duration: .01ms !important; }
   }
+
+  /* ---- สไตล์: พื้นขาว สีเน้นน้ำเงิน มุมนุ่ม ปุ่มทรงแคปซูล การ์ดเรียบไม่มีเส้นขอบ ---- */
+  .login-card, .sum-card, .sb-card, .guide, .week-row, .form-list, .track-container { border: 0; border-radius: 8px; }
+  #loginBtn, .btn-save, .btn-sec, .btn-logout, .btn-sort, .theme-btn,
+  .role-btns, .login-card button.role-btn, .room-btns, .room-btn, .stepper button { border-radius: 9999px; }
+  .form-was { color: var(--accent-text); }
 </style>
 </head>
 <body class="locked">
@@ -858,8 +868,8 @@
     document.documentElement.dataset.theme = t;
     document.getElementById("themeBtn").innerHTML = icon(t === "light" ? "moon" : "sun");
   }
-  let theme = "dark";
-  try { theme = localStorage.getItem("theme") || "dark"; } catch (e) {}
+  let theme = "light";
+  try { theme = localStorage.getItem("theme") || "light"; } catch (e) {}
   applyTheme(theme);
   document.getElementById("themeBtn").addEventListener("click", () => {
     theme = theme === "light" ? "dark" : "light";
