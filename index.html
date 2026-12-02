@@ -207,11 +207,19 @@
   .week-row input { width: 64px; height: 36px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--bg); text-align: center; }
 
   .form-list { margin-bottom: 16px; padding: 0 16px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
-  .form-item { display: grid; grid-template-columns: 1fr 160px 48px; align-items: center; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .form-item { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .form-item.changed { margin: 0 -16px; padding: 12px 16px; background: var(--raised); box-shadow: inset 3px 0 0 var(--accent); }
+  .form-was { display: none; color: var(--accent); }
+  .form-item.changed .form-was { display: inline; }
+  .stepper { display: flex; align-items: center; gap: 6px; }
+  .stepper button { width: 40px; height: 40px; border: 1px solid var(--line-strong); border-radius: 8px; background: transparent; color: var(--t1); font-size: 18px; transition: background-color 150ms var(--ease); }
+  .stepper button:hover { background: var(--raised); }
+  .stepper input { width: 64px; height: 40px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--bg); color: var(--t1); font-size: 16px; font-weight: 500; text-align: center; -moz-appearance: textfield; }
+  .stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .stepper input:focus { border-color: var(--t2); outline: none; }
+  .stepper span { width: 16px; color: var(--t2); }
   .form-item:first-child { border-top: 0; }
   .form-meta { display: block; font-size: 12px; line-height: 1.5; color: var(--t3); }
-  .form-item input[type="range"] { width: 100%; accent-color: var(--accent); }
-  .form-num { text-align: right; font-weight: 500; }
 
   .gh-box input { width: 100%; height: 40px; margin: 12px 0 8px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--bg); }
   .gh-box input:focus { border-color: var(--t2); outline: none; }
@@ -243,8 +251,8 @@
     .right { justify-content: space-between; }
     .track-container { padding: 0 16px; }
     .student-row.me { margin: 0 -16px; padding: 16px; }
-    .form-item { grid-template-columns: 1fr 48px; }
-    .form-item input[type="range"] { grid-column: 1 / -1; grid-row: 2; }
+    .form-item { grid-template-columns: 1fr; gap: 8px; }
+    .stepper { justify-content: flex-start; }
   }
   @media (max-width: 900px) {
     .overview { grid-template-columns: 1fr; }
@@ -316,7 +324,7 @@
       <ol>
         <li><b>ตั้งสัปดาห์:</b> ใส่สัปดาห์ปัจจุบันและจำนวนสัปดาห์ทั้งหมดในช่องด้านล่าง ระบบใช้คำนวณเป้าหมายตามแผน (สัปดาห์ปัจจุบัน ÷ สัปดาห์ทั้งหมด)</li>
         <li><b>เลือกห้อง:</b> กดปุ่ม ห้อง 1 หรือ ห้อง 2 เพื่อดูรายชื่อของห้องนั้น</li>
-        <li><b>ปรับความก้าวหน้า:</b> เลื่อน slider ของนักศึกษาแต่ละคน (ปรับทีละ 5%) ตัวเลขทางขวาจะเปลี่ยนตาม</li>
+        <li><b>ปรับความก้าวหน้า:</b> กดปุ่ม − หรือ + เพื่อปรับทีละ 5% หรือพิมพ์ตัวเลข 0-100 ลงในช่องได้เลย แถวที่แก้ไขจะมีแถบสีส้มและบอกค่าเดิมไว้ให้ตรวจก่อนบันทึก</li>
         <li><b>กดบันทึก:</b> ปุ่มบันทึกที่ติดอยู่ด้านล่างจอ ถ้าปิดหน้านี้ก่อนกดบันทึก ค่าที่ปรับไว้จะหาย</li>
         <li><b>ตรวจผล:</b> ไปที่แท็บ "แดชบอร์ด" เพื่อดูหน้าตาจริงก่อนที่นักศึกษาจะเห็น</li>
         <li><b>ให้นักศึกษาเห็น:</b> กดปุ่ม "บันทึก" ข้อมูลจะขึ้นฐานข้อมูลทันที นักศึกษาที่เปิดหน้าเว็บอยู่จะเห็นข้อมูลใหม่เองโดยไม่ต้องรีเฟรช</li>
@@ -489,8 +497,9 @@
       });
       published = { week, totalWeeks, progress: { ...progress } };
       dirty = false;
-      setStatus("บันทึกแล้ว ทุกคนเห็นข้อมูลใหม่ทันที", true);
       renderDashboard();
+      renderForms();   // ล้างแถบสีส้มของแถวที่บันทึกแล้ว
+      setStatus("บันทึกแล้ว ทุกคนเห็นข้อมูลใหม่ทันที", true);
     } catch (e) {
       setStatus(e.code === "permission-denied"
         ? "อีเมลนี้ยังไม่มีสิทธิ์บันทึก ตรวจกฎความปลอดภัยใน Firestore"
@@ -512,7 +521,11 @@
     const el = $("saveStatus");
     if (!el) return;
     if (msg) { el.className = "save-status " + (good ? "ok" : "dirty"); el.textContent = msg; return; }
-    if (dirty) { el.className = "save-status dirty"; el.textContent = "มีการแก้ไขที่ยังไม่ได้บันทึก"; }
+    if (dirty) {
+      const n = published ? students.filter(x => progress[x.id] !== ((published.progress && published.progress[x.id]) || 0)).length : 0;
+      el.className = "save-status dirty";
+      el.textContent = n ? `แก้ไข ${n} คน ยังไม่ได้บันทึก` : "มีการแก้ไขที่ยังไม่ได้บันทึก";
+    }
     else { el.className = "save-status"; el.textContent = ""; }
   }
 
@@ -634,19 +647,29 @@
     const box = document.getElementById("forms");
     box.innerHTML = "";
     students.filter(s => roomOf(s) === room).forEach((s, idx) => {
+      const was = (published && published.progress && published.progress[s.id]) || 0;
       const item = document.createElement("div");
       item.className = "form-item";
       item.innerHTML = `
-        <div class="form-name">${idx + 1}. ${s.name}<span class="form-meta">${s.sid}${s.project ? " · " + s.project : ""}</span></div>
-        <input type="range" min="0" max="100" step="5" value="${progress[s.id]}">
-        <div class="form-num">${progress[s.id]}%</div>`;
-      const slider = item.querySelector("input");
-      const num = item.querySelector(".form-num");
-      slider.addEventListener("input", () => {
-        progress[s.id] = parseInt(slider.value);
-        num.textContent = slider.value + "%";
+        <div class="form-name">${idx + 1}. ${s.name}<span class="form-meta">${s.sid}${s.project ? " · " + s.project : ""} <span class="form-was">· เดิม ${was}%</span></span></div>
+        <div class="stepper">
+          <button type="button" class="dec" aria-label="ลด 5%">−</button>
+          <input type="number" inputmode="numeric" min="0" max="100" value="${progress[s.id]}" aria-label="ความก้าวหน้า ${s.name}">
+          <span>%</span>
+          <button type="button" class="inc" aria-label="เพิ่ม 5%">+</button>
+        </div>`;
+      const inp = item.querySelector("input");
+      const clamp = v => Math.max(0, Math.min(100, Math.round(v)));
+      const apply = v => {
+        progress[s.id] = clamp(v);
+        item.classList.toggle("changed", progress[s.id] !== was);
         markDirty();
-      });
+      };
+      item.classList.toggle("changed", progress[s.id] !== was);
+      inp.addEventListener("input", () => { const v = parseInt(inp.value); if (!isNaN(v)) apply(v); });
+      inp.addEventListener("blur", () => { inp.value = progress[s.id]; });
+      item.querySelector(".dec").addEventListener("click", () => { apply(progress[s.id] - 5); inp.value = progress[s.id]; });
+      item.querySelector(".inc").addEventListener("click", () => { apply(progress[s.id] + 5); inp.value = progress[s.id]; });
       box.appendChild(item);
     });
     setStatus();
@@ -707,6 +730,11 @@
     renderDashboard();
   });
   document.getElementById("downloadBtn").addEventListener("click", downloadData);
+  // กันเมาส์เลื่อนหน้าจอแล้วไปเปลี่ยนตัวเลขในช่องที่ค้างโฟกัสอยู่
+  document.addEventListener("wheel", () => {
+    const el = document.activeElement;
+    if (el && el.tagName === "INPUT" && el.type === "number") el.blur();
+  }, { passive: true });
   document.getElementById("saveBtn").addEventListener("click", saveAndPublish);
   document.getElementById("weekInput").addEventListener("input", markDirty);
   document.getElementById("totalInput").addEventListener("input", markDirty);
